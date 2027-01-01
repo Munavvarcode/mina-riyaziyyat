@@ -4150,6 +4150,95 @@
     }
 
     renderAll();
+    let kilidDeyerleri = null;
+
+      async function kilidleriYukle() {
+        try {
+          const res = await fetch("./data/kilid.json?t=" + Date.now());
+          kilidDeyerleri = await res.json();
+          kilidleriTetbiqEt();
+        } catch (err) {
+          console.warn("kilid.json oxunmadı:", err);
+        }
+      }
+
+      function bolmeniKilidle(rootSelectors, mesaj) {
+        const elems = document.querySelectorAll(rootSelectors);
+        elems.forEach((el) => {
+          el.classList.add("kilidli-bolme");
+          el.style.opacity = "0.55";
+          el.querySelectorAll("button, a, input, select").forEach((ctrl) => {
+            if (!ctrl.dataset.kilidListener) {
+              ctrl.dataset.kilidListener = "1";
+              ctrl.addEventListener(
+                "click",
+                (e) => {
+                  if (ctrl.dataset.bloklu === "1") {
+                    e.preventDefault();
+                    e.stopPropagation();
+                    if (typeof showToast === "function") {
+                      showToast(mesaj);
+                    } else {
+                      alert(mesaj);
+                    }
+                  }
+                },
+                true
+              );
+            }
+            ctrl.dataset.bloklu = "1";
+            ctrl.setAttribute("aria-disabled", "true");
+          });
+        });
+      }
+
+      function bolmeniAc(rootSelectors) {
+        const elems = document.querySelectorAll(rootSelectors);
+        elems.forEach((el) => {
+          el.classList.remove("kilidli-bolme");
+          el.style.opacity = "";
+          el.querySelectorAll("button, a, input, select").forEach((ctrl) => {
+            ctrl.dataset.bloklu = "0";
+            ctrl.removeAttribute("aria-disabled");
+          });
+        });
+      }
+
+      function kilidleriTetbiqEt() {
+        if (!kilidDeyerleri) return;
+
+        const izah = kilidDeyerleri.ders_izahlari;
+        if (izah && izah.kilidli) {
+          bolmeniKilidle(
+            '[data-bolme="ders_izahlari"], #lessonsSection, .lessons-section, [onclick*="modal"]',
+            izah.mesaj || "Dərs izahları kilidlidir."
+          );
+          const modalBody = document.getElementById("modalBody");
+          if (modalBody && modalBody.closest(".modal.show, .modal.active, [style*='display: block']")) {
+            modalBody.textContent = izah.mesaj || "Dərs izahları kilidlidir.";
+          }
+        } else {
+          bolmeniAc('[data-bolme="ders_izahlari"], #lessonsSection, .lessons-section, [onclick*="modal"]');
+        }
+
+        const sinaq = kilidDeyerleri.mesq_sinagi;
+        if (sinaq && sinaq.kilidli) {
+          bolmeniKilidle(
+            '[data-bolme="mesq_sinagi"], #practiceSection, #examsSection, .practice-section, .exams-section, [onclick*="showToast"]',
+            sinaq.mesaj || "Məşq sınağı kilidlidir."
+          );
+        } else {
+          bolmeniAc('[data-bolme="mesq_sinagi"], #practiceSection, #examsSection, .practice-section, .exams-section, [onclick*="showToast"]');
+        }
+      }
+
+      const evvelkiRenderAll = renderAll;
+      renderAll = function () {
+        evvelkiRenderAll();
+        kilidleriTetbiqEt();
+      };
+
+      kilidleriYukle();
   </script>
 </body>
 </html>

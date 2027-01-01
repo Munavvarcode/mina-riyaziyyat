@@ -1,4 +1,10 @@
 {
-  "ders_izahlari": { "kilidli": true, "mesaj": "Dərs izahları kilidlidir." },
-  "mesq_sinagi": { "kilidli": true, "mesaj": "Məşq sınağı kilidlidir." }
+  "ders_izahlari": {
+    "kilidli": true,
+    "mesaj": "Dərs izahları müəllim icazəsi ilə açılır."
+  },
+  "mesq_sinagi": {
+    "kilidli": true,
+    "mesaj": "Məşq sınağı dərs vaxtı aktivləşdiriləcək."
+  }
 }
